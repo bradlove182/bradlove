@@ -1,18 +1,18 @@
 import * as Cloudflare from "@alchemy.run/cloudflare"
+import { controlPlaneDevServer } from "@bradlove/core/control-plane/dev"
 import "alchemy/Phase"
 import * as Effect from "effect/Effect"
 
 import { controlPlaneWorker } from "../apps/control-plane/src/worker"
 import { getSubdomain } from "./dns"
 
-export class ControlPlane extends Cloudflare.Worker<ControlPlane>()(
+export default class ControlPlane extends Cloudflare.Worker<ControlPlane>()(
     "ControlPlane",
     Effect.gen(function* () {
         const props = {
             main: import.meta.url,
             dev: {
-                host: "127.0.0.1",
-                port: 3001,
+                ...controlPlaneDevServer,
                 strictPort: true,
             },
             compatibility: {
@@ -35,7 +35,3 @@ export class ControlPlane extends Cloudflare.Worker<ControlPlane>()(
     }),
     controlPlaneWorker,
 ) {}
-
-export const controlPlane = ControlPlane
-
-export default ControlPlane

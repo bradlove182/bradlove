@@ -9,6 +9,10 @@
         "./control-plane": {
             "types": "./src/control-plane/index.ts",
             "import": "./src/control-plane/index.ts"
+        },
+        "./control-plane/dev": {
+            "types": "./src/control-plane/dev.ts",
+            "import": "./src/control-plane/dev.ts"
         }
     },
     "devDependencies": {

@@ -2,10 +2,11 @@
     import { browser } from "$app/env"
 
     import { getControlPlaneHealth } from "../lib/control-plane.remote"
+    import { checkingHealth, unavailableHealth } from "../lib/studio-health"
 
     const health = browser
-        ? await getControlPlaneHealth().catch(() => ({ status: "unavailable" as const }))
-        : { status: "checking" as const }
+        ? await getControlPlaneHealth().catch(() => unavailableHealth)
+        : checkingHealth
 </script>
 
 <svelte:head>

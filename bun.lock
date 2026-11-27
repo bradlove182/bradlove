@@ -5,13 +5,14 @@
     "": {
       "name": "bradlove",
       "devDependencies": {
-        "@alchemy.run/cloudflare": "2.0.0-beta.87",
+        "@alchemy.run/cloudflare": "catalog:",
+        "@bradlove/core": "workspace:*",
         "@effect/language-service": "catalog:",
         "@effect/platform-bun": "catalog:",
         "@effect/platform-node": "catalog:",
         "@effect/tsgo": "catalog:",
         "@types/bun": "catalog:",
-        "alchemy": "^2.0.0-beta.87",
+        "alchemy": "catalog:",
         "effect": "catalog:",
         "oxfmt": "catalog:",
         "oxlint": "catalog:",
@@ -121,6 +122,7 @@
     },
   },
   "catalog": {
+    "@alchemy.run/cloudflare": "2.0.0-beta.87",
     "@effect/language-service": "^0.87.5",
     "@effect/platform-bun": "^4.1.6",
     "@effect/platform-node": "^4.1.6",
@@ -134,6 +136,7 @@
     "@tailwindcss/vite": "^4.3.5",
     "@types/bun": "1.4.5",
     "@types/node": "^26.5.1",
+    "alchemy": "^2.0.0-beta.87",
     "effect": "^4.1.6",
     "oxfmt": "0.80.0",
     "oxlint": "1.95.0",

@@ -9,7 +9,7 @@ From this directory:
 ```sh
 bun run dev       # Vite dev server, opens the browser
 bun run check     # svelte-kit sync + svelte-check
-bun run build     # production build to .svelte-kit/cloudflare
+bun run build     # production build to .svelte-kit/cloudflare (worker/ and client/)
 bun run preview   # preview the production build
 ```
 

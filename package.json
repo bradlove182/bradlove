@@ -8,6 +8,7 @@
             "packages/*"
         ],
         "catalog": {
+            "@alchemy.run/cloudflare": "2.0.0-beta.87",
             "@effect/language-service": "^0.87.5",
             "@effect/platform-bun": "^4.1.6",
             "@effect/platform-node": "^4.1.6",
@@ -21,6 +22,7 @@
             "@sveltejs/adapter-cloudflare": "^9.0.1",
             "@tailwindcss/typography": "^0.5.20",
             "@tailwindcss/vite": "^4.3.5",
+            "alchemy": "^2.0.0-beta.87",
             "effect": "^4.1.6",
             "oxfmt": "0.80.0",
             "oxlint": "1.95.0",
@@ -51,13 +53,14 @@
         "prepare": "effect-tsgo patch --typescript --oxlint"
     },
     "devDependencies": {
-        "@alchemy.run/cloudflare": "2.0.0-beta.87",
+        "@alchemy.run/cloudflare": "catalog:",
+        "@bradlove/core": "workspace:*",
         "@effect/language-service": "catalog:",
         "@effect/platform-bun": "catalog:",
         "@effect/platform-node": "catalog:",
         "@effect/tsgo": "catalog:",
         "@types/bun": "catalog:",
-        "alchemy": "^2.0.0-beta.87",
+        "alchemy": "catalog:",
         "effect": "catalog:",
         "oxfmt": "catalog:",
         "oxlint": "catalog:",

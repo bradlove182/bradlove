@@ -18,7 +18,7 @@
 
 | Command | Purpose |
 | --- | --- |
-| `bun run dev` | Start Alchemy dev, which launches the `apps/web` and `apps/studio` Vite servers. |
+| `bun run dev` | Start Alchemy dev, which launches the Control Plane Worker on port 3001 and the `apps/web` and `apps/studio` Vite servers. |
 | `bun --filter @bradlove/web dev` | Run only the web app. |
 | `bun --filter @bradlove/studio dev` | Run only the Studio app. |
 | `bun run build` | Run every workspace build; currently this builds the web and Studio apps. |
@@ -29,23 +29,27 @@
 | `bun run fmt:check` | Check formatting without writing. |
 | `bun run test` | Run Bun tests. |
 | `bun test path/to/file.test.ts` | Run one test file. |
+| `bun --filter @bradlove/studio test:local` | Run the Studio browser tests in Chromium against a local Control Plane and Studio. |
 | `bun --filter @bradlove/studio test:deployed` | Smoke-test the deployed Studio in Chromium. |
 
 There is no root typecheck script. Run checks for affected packages:
 
 ```sh
+bun --filter @bradlove/control-plane check
 bun --filter @bradlove/web check
 bun --filter @bradlove/studio check
 bun --filter @bradlove/ui check
 bun --filter @bradlove/motion check
 ```
 
-`@bradlove/core` has no `check` script. No Bun test files currently exist. The Studio browser smoke test targets `https://proto.dev.bradlove.dev` by default; set `STUDIO_URL` to override it.
+`@bradlove/core` has no `check` script. Bun tests are the `*.test.ts` files in `apps/control-plane/tests` and `apps/studio/tests`; `*.browser.ts` files run only through Playwright. `test:deployed` targets `https://proto.dev.bradlove.dev` by default; set `STUDIO_URL` to override it. `test:local` starts its own Alchemy dev stack, or reuses a running one outside CI.
 
 ## Architecture
 
 - `apps/web` is the portfolio SvelteKit/Cloudflare application. Routes and the global layout live under `src/routes`; app-specific components and data live under `src/lib`.
-- `apps/studio` is the separate prototype Studio SvelteKit/Cloudflare application. Its deployed Chromium smoke test lives in `tests/deployed.browser.ts` and runs through Playwright, not Bun.
+- `apps/studio` is the separate prototype Studio SvelteKit/Cloudflare application. Its Chromium tests live in `tests/deployed.browser.ts` and run through Playwright, not Bun. It reads Control Plane health server-side through a remote function, using the `CONTROL_PLANE_URL` environment variable.
+- `apps/control-plane` is the Effect HTTP API, served by an Effect-native Cloudflare Worker.
+- `packages/core` holds the shared Effect schemas, the Control Plane API contract and its generated client service, and the local Control Plane address.
 - Packages under `packages/` are consumed directly from TypeScript/Svelte source through `workspace:*` and package export maps. Do not add `dist` imports or package build steps.
 - Svelte runes mode is forced for project files in `apps/web/vite.config.ts` and `apps/studio/vite.config.ts`. Use Svelte 5 runes rather than legacy reactive statements.
 - `apps/web/src/routes/+layout.ts` and `apps/studio/src/routes/+layout.ts` set `prerender = true`; new routes inherit this unless they override it.
@@ -56,9 +60,11 @@ bun --filter @bradlove/motion check
 ## Infrastructure and deployment
 
 - `alchemy.run.ts` is the stack entry point; resources belong in `infra/`. Extend the existing stack rather than creating an isolated one.
-- `infra/web.ts` builds `apps/web`, deploys `.svelte-kit/cloudflare/_worker.js`, and serves the remaining build output as Worker assets. `infra/studio.ts` does the same for `apps/studio` through a separate Worker.
+- `infra/web.ts` builds `apps/web`, deploys `.svelte-kit/cloudflare/worker/index.js`, and serves `.svelte-kit/cloudflare/client` as Worker assets. `infra/studio.ts` does the same for `apps/studio` through a separate Worker, and passes it the Control Plane URL.
+- `infra/control-plane.ts` declares the Control Plane Worker from `apps/control-plane/src/worker.ts`. Keep its source maps disabled; they stall Cloudflare uploads.
+- Import Cloudflare resources from `@alchemy.run/cloudflare`.
 - Keep `NODE_ENV=development` in the Alchemy dev command: the Alchemy CLI otherwise passes `NODE_ENV=production` to Vite.
-- Stage domains are resolved in `infra/dns.ts`: production uses `bradlove.dev`, dev uses `dev.bradlove.dev`, and other stages use `<stage>.dev.bradlove.dev`. Studio uses `getSubdomain("proto")`. Use its helpers for subdomains instead of hardcoding preview-domain rules.
+- Stage domains are resolved in `infra/dns.ts`: production uses `bradlove.dev`, dev uses `dev.bradlove.dev`, and other stages use `<stage>.dev.bradlove.dev`. Studio uses `getSubdomain("proto")` and the Control Plane uses `getSubdomain("api.proto")`. Use its helpers for subdomains instead of hardcoding preview-domain rules.
 - Deploy only to the `dev` stage for issue verification until release. The dev stage must mirror the production infrastructure; do not deploy to production for testing.
 
 ## Style
