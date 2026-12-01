@@ -9,7 +9,7 @@ From this directory:
 ```sh
 bun run dev       # Vite dev server, opens the browser
 bun run check     # svelte-kit sync + svelte-check
-bun run build     # production build to .svelte-kit/cloudflare
+bun run build     # production build to .svelte-kit/cloudflare (worker/ and client/)
 bun run preview   # preview the production build
 ```
 
@@ -23,14 +23,19 @@ src/
   lib/
     assets/                 favicon
     components/
+      home/                 Home page sections
+        hero.svelte         Hero over the animated mandala
+        statement.svelte    "What I Do" statement and cards
+        work.svelte         Selected work list with cursor-following preview
       page-transition/      Lotus route transition (overlay, lotus.ts geometry)
-      hero.svelte           Home hero with the logo mark
-      logo.svelte           12-petal rosette logo
+      logo.svelte           "b" logo mark
       mandala.svelte        Animated mandala drawing
       marquee.svelte        Scrolling keyword marquee
       navigation.svelte     Header and mobile menu
       page-header.svelte    Shared page heading
+      rosette.svelte        12-petal rosette drawing
       footer.svelte
+    data/projects.ts        Projects listed on the site
   routes/
     +layout.svelte          Navigation, MotionProvider, page transition, footer
     +layout.ts              prerender = true
@@ -71,10 +76,10 @@ The transition is skipped for shallow routing, same-path links and `prefers-redu
 
 ## Shared packages
 
-| Package            | Used for                                                                    |
-| ------------------ | --------------------------------------------------------------------------- |
+| Package            | Used for                                                                                                                                                                        |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `@bradlove/ui`     | Themes (`themes/base.css` plus one accent theme: `lime.css`, `indigo.css`, `blurple.css` or `rose.css`), base components (button, navigation menu, popover, sheet), icons, `cn` |
-| `@bradlove/motion` | Scroll-triggered animations: `M.*` components, element presets and per-letter text reveals; see [its README](../../packages/motion/README.md) |
+| `@bradlove/motion` | Scroll-triggered animations: `M.*` components, element presets and per-letter text reveals; see [its README](../../packages/motion/README.md)                                   |
 
 ## Deployment
 

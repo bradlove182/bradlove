@@ -1,0 +1,18 @@
+{
+    "name": "@bradlove/control-plane",
+    "version": "0.0.1",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "check": "tsc --noEmit",
+        "test:deployed": "CONTROL_PLANE_DEPLOYED=1 bun test tests/deployed.test.ts"
+    },
+    "dependencies": {
+        "@bradlove/core": "workspace:*",
+        "effect": "catalog:"
+    },
+    "devDependencies": {
+        "@types/bun": "catalog:",
+        "typescript": "catalog:"
+    }
+}
