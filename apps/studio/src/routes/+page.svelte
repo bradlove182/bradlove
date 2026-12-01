@@ -2,11 +2,9 @@
     import { browser } from "$app/env"
 
     import { getControlPlaneHealth } from "../lib/control-plane.remote"
-    import { checkingHealth, unavailableHealth } from "../lib/studio-health"
+    import { checkingHealth, withBrowserDeadline } from "../lib/studio-health"
 
-    const health = browser
-        ? await getControlPlaneHealth().catch(() => unavailableHealth)
-        : checkingHealth
+    const health = browser ? await withBrowserDeadline(getControlPlaneHealth()) : checkingHealth
 </script>
 
 <svelte:head>

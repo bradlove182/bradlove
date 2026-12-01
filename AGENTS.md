@@ -16,21 +16,22 @@
 
 ## Commands
 
-| Command | Purpose |
-| --- | --- |
-| `bun run dev` | Start Alchemy dev, which launches the Control Plane Worker on port 3001 and the `apps/web` and `apps/studio` Vite servers. |
-| `bun --filter @bradlove/web dev` | Run only the web app. |
-| `bun --filter @bradlove/studio dev` | Run only the Studio app. |
-| `bun run build` | Run every workspace build; currently this builds the web and Studio apps. |
-| `bun --filter @bradlove/web build` | Build only the web app. |
-| `bun --filter @bradlove/studio build` | Build only the Studio app. |
-| `bun run lint` | Run type-aware oxlint with the Effect TSGo preset. |
-| `bun run fmt` | Format with oxfmt, including import and Tailwind-class sorting. |
-| `bun run fmt:check` | Check formatting without writing. |
-| `bun run test` | Run Bun tests. |
-| `bun test path/to/file.test.ts` | Run one test file. |
-| `bun --filter @bradlove/studio test:local` | Run the Studio browser tests in Chromium against a local Control Plane and Studio. |
-| `bun --filter @bradlove/studio test:deployed` | Smoke-test the deployed Studio in Chromium. |
+| Command                                              | Purpose                                                                                                                                 |
+| ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `bun run dev`                                        | Start Alchemy dev: the Control Plane Worker on port 3001, the `apps/web` Vite server on 5173 and the `apps/studio` Vite server on 5174. |
+| `bun --filter @bradlove/web dev`                     | Run only the web app.                                                                                                                   |
+| `bun --filter @bradlove/studio dev`                  | Run only the Studio app.                                                                                                                |
+| `bun run build`                                      | Run every workspace build; currently this builds the web and Studio apps. Requires `CONTROL_PLANE_URL` for Studio.                      |
+| `bun --filter @bradlove/web build`                   | Build only the web app.                                                                                                                 |
+| `bun --filter @bradlove/studio build`                | Build only the Studio app. Requires `CONTROL_PLANE_URL`.                                                                                |
+| `bun run lint`                                       | Run type-aware oxlint with the Effect TSGo preset.                                                                                      |
+| `bun run fmt`                                        | Format with oxfmt, including import and Tailwind-class sorting.                                                                         |
+| `bun run fmt:check`                                  | Check formatting without writing.                                                                                                       |
+| `bun run test`                                       | Run Bun tests.                                                                                                                          |
+| `bun test path/to/file.test.ts`                      | Run one test file.                                                                                                                      |
+| `bun --filter @bradlove/studio test:local`           | Run the Studio browser tests in Chromium against a local Control Plane and Studio.                                                      |
+| `bun --filter @bradlove/studio test:deployed`        | Smoke-test the deployed Studio in Chromium.                                                                                             |
+| `bun --filter @bradlove/control-plane test:deployed` | Check the health response at the deployed API hostname.                                                                                 |
 
 There is no root typecheck script. Run checks for affected packages:
 
@@ -42,12 +43,12 @@ bun --filter @bradlove/ui check
 bun --filter @bradlove/motion check
 ```
 
-`@bradlove/core` has no `check` script. Bun tests are the `*.test.ts` files in `apps/control-plane/tests` and `apps/studio/tests`; `*.browser.ts` files run only through Playwright. `test:deployed` targets `https://proto.dev.bradlove.dev` by default; set `STUDIO_URL` to override it. `test:local` starts its own Alchemy dev stack, or reuses a running one outside CI.
+`@bradlove/core` has no `check` script. Bun tests are the `*.test.ts` files in `apps/control-plane/tests` and `apps/studio/tests`; `*.browser.ts` files run only through Playwright. `bun run test` skips `apps/control-plane/tests/deployed.test.ts`; run it with the Control Plane `test:deployed` script. The deployed scripts target the `dev` stage by default; set `STUDIO_URL` or `CONTROL_PLANE_URL` to override them. `test:local` starts its own Alchemy dev stack, or reuses a running one outside CI. It also starts a second Studio on port 5175 against a fake failing Control Plane on port 3999; both ports must be free.
 
 ## Architecture
 
 - `apps/web` is the portfolio SvelteKit/Cloudflare application. Routes and the global layout live under `src/routes`; app-specific components and data live under `src/lib`.
-- `apps/studio` is the separate prototype Studio SvelteKit/Cloudflare application. Its Chromium tests live in `tests/deployed.browser.ts` and run through Playwright, not Bun. It reads Control Plane health server-side through a remote function, using the `CONTROL_PLANE_URL` environment variable.
+- `apps/studio` is the separate prototype Studio SvelteKit/Cloudflare application. Its Chromium tests are the `tests/*.browser.ts` files and run through Playwright, not Bun; local server ports are in `dev-servers.ts`. It reads Control Plane health server-side through a remote function, using the `CONTROL_PLANE_URL` environment variable. The variable falls back to the local Control Plane only in dev; builds fail without it.
 - `apps/control-plane` is the Effect HTTP API, served by an Effect-native Cloudflare Worker.
 - `packages/core` holds the shared Effect schemas, the Control Plane API contract and its generated client service, and the local Control Plane address.
 - Packages under `packages/` are consumed directly from TypeScript/Svelte source through `workspace:*` and package export maps. Do not add `dist` imports or package build steps.

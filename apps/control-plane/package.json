@@ -4,7 +4,8 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "check": "tsc --noEmit"
+        "check": "tsc --noEmit",
+        "test:deployed": "CONTROL_PLANE_DEPLOYED=1 bun test tests/deployed.test.ts"
     },
     "dependencies": {
         "@bradlove/core": "workspace:*",

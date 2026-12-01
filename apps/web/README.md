@@ -71,10 +71,10 @@ The transition is skipped for shallow routing, same-path links and `prefers-redu
 
 ## Shared packages
 
-| Package            | Used for                                                                    |
-| ------------------ | --------------------------------------------------------------------------- |
+| Package            | Used for                                                                                                                                                                        |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `@bradlove/ui`     | Themes (`themes/base.css` plus one accent theme: `lime.css`, `indigo.css`, `blurple.css` or `rose.css`), base components (button, navigation menu, popover, sheet), icons, `cn` |
-| `@bradlove/motion` | Scroll-triggered animations: `M.*` components, element presets and per-letter text reveals; see [its README](../../packages/motion/README.md) |
+| `@bradlove/motion` | Scroll-triggered animations: `M.*` components, element presets and per-letter text reveals; see [its README](../../packages/motion/README.md)                                   |
 
 ## Deployment
 

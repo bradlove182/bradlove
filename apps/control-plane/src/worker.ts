@@ -18,32 +18,11 @@ export const SystemApiHandlers = HttpApiBuilder.group(ControlPlaneApi, "system",
     ),
 )
 
-const withPublicHealthHeaders = HttpServerResponse.setHeaders({
-    "access-control-allow-origin": "*",
-    "cache-control": "no-store",
-})
-
 export const PublicHealthHeadersLayer = Layer.succeed(PublicHealthHeaders, (httpEffect) =>
-    httpEffect.pipe(Effect.map(withPublicHealthHeaders)),
+    httpEffect.pipe(Effect.map(HttpServerResponse.setHeader("cache-control", "no-store"))),
 )
 
-const HealthPreflight = HttpRouter.add(
-    "OPTIONS",
-    "/health",
-    Effect.succeed(
-        HttpServerResponse.empty({
-            headers: {
-                "access-control-allow-methods": "GET, OPTIONS",
-                "access-control-allow-headers": "*",
-            },
-        }),
-    ).pipe(Effect.map(withPublicHealthHeaders)),
-)
-
-export const ControlPlaneApp = Layer.mergeAll(
-    HttpApiBuilder.layer(ControlPlaneApi),
-    HealthPreflight,
-).pipe(
+export const ControlPlaneApp = HttpApiBuilder.layer(ControlPlaneApi).pipe(
     Layer.provide(SystemApiHandlers),
     Layer.provide(PublicHealthHeadersLayer),
     Layer.provide(HttpServer.layerServices),

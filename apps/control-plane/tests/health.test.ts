@@ -60,32 +60,14 @@ test("the control plane reports healthy through its public HTTP interface", asyn
     })
 })
 
-test("the public health route answers browser CORS preflight requests", async () => {
-    const response = await fetch(new URL("/health", server.url), {
-        method: "OPTIONS",
-        headers: {
-            Origin: "https://proto.dev.bradlove.dev",
-            "Access-Control-Request-Method": "GET",
-            "Access-Control-Request-Headers": "content-type",
-        },
-    })
-
-    expect(response.status).toBe(204)
-    expect(response.headers.get("access-control-allow-origin")).toBe("*")
-    expect(response.headers.get("access-control-allow-methods")).toBe("GET, OPTIONS")
-    expect(response.headers.get("access-control-allow-headers")).toBe("*")
-    expect(response.headers.get("access-control-allow-credentials")).toBeNull()
-})
-
-test("Studio can read the public health response from another origin", async () => {
+test("the health response is never cached or shared with other origins", async () => {
     const response = await fetch(new URL("/health", server.url), {
         headers: {
-            Origin: "https://proto.dev.bradlove.dev",
+            Origin: "https://example.com",
         },
     })
 
     expect(response.status).toBe(200)
-    expect(response.headers.get("access-control-allow-origin")).toBe("*")
-    expect(response.headers.get("access-control-allow-credentials")).toBeNull()
     expect(response.headers.get("cache-control")).toBe("no-store")
+    expect(response.headers.get("access-control-allow-origin")).toBeNull()
 })
