@@ -23,14 +23,19 @@ src/
   lib/
     assets/                 favicon
     components/
+      home/                 Home page sections
+        hero.svelte         Hero over the animated mandala
+        statement.svelte    "What I Do" statement and cards
+        work.svelte         Selected work list with cursor-following preview
       page-transition/      Lotus route transition (overlay, lotus.ts geometry)
-      hero.svelte           Home hero with the logo mark
-      logo.svelte           12-petal rosette logo
+      logo.svelte           "b" logo mark
       mandala.svelte        Animated mandala drawing
       marquee.svelte        Scrolling keyword marquee
       navigation.svelte     Header and mobile menu
       page-header.svelte    Shared page heading
+      rosette.svelte        12-petal rosette drawing
       footer.svelte
+    data/projects.ts        Projects listed on the site
   routes/
     +layout.svelte          Navigation, MotionProvider, page transition, footer
     +layout.ts              prerender = true
